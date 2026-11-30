@@ -132,4 +132,119 @@ Bonus Challenge: Advanced SQL
 42. Display all employees who belong to the same department as the employee earning the third-highest distinct salary.
 
 
+use retail
+
+select * from customers
+
+select * from orders
+
+select * from order_items
+
+select * from products
+
+update customers set name = 'kirthi' where name = 'Ravi'
+
+--Show each order with the customer's name" (and why Divya vanishes from this result)
+
+select o.order_id, c.customer_id,c.name,o.status from customers c inner join orders o 
+on c.customer_id = o.customer_id  order by o.order_id;
+
+--Problem 3. Marketing wants a list of every customer, with their order_id if they have one. 
+--Customers with no orders must still appear, with NULL in the order column.
+
+select 
+o.order_id,
+c.customer_id,
+c.name,
+o.status
+from customers c 
+left join
+orders o
+on c.customer_id = o.customer_id ;
+
+--Customers in Bengaluru: name and signup date, newest signup first.
+select 
+* from customers 
+where city = 'Bengaluru' 
+order by signup_date desc;
+
+--Products priced between 3,000 and 40,000 inclusive that are not Accessories.
+select * from products 
+where price between 3000 and 40000 
+and category <> 'Accessories'
+
+--Delivered orders placed from 1 Feb 2026 up to (not including) 1 May 2026.
+
+select * from orders
+	where order_date >= '2026-02-1' 
+		and  order_date < '2026-05-1'
+		and status = 'delivered'
+
+--Customers in Mysuru or Chennai who signed up after 2025-06-01.
+
+select * from customers
+where city in ('Mysuru','Chennai')
+and signup_date >= '2025-06-01'
+
+--Customers who have never placed an order.
+
+select 
+c.customer_id,
+c.name,
+c.signup_date,
+o.order_id,
+o.order_date
+from customers c 
+left join 
+orders o 
+on c.customer_id = o.customer_id
+where o.order_id is null
+
+--Line-item report for delivered orders: 
+order_id, customer name, product name, quantity, line_total.
+
+select 
+o.order_id,
+c.name cus,
+p.name,
+ord.quantity,
+ ord.quantity*p.price as line_total 
+from customers c 
+inner join orders o on c.customer_id = o.customer_id 
+inner join order_items ord on o.order_id = ord.order_id 
+inner join products p on ord.product_id = p.product_id
+where o.status = 'delivered'
+order by line_total desc;
+
+
+select o.order_id, c.name as customer,
+p.name , oi.quantity, oi.quantity*p.price as line_total 
+from customers c 
+inner join orders o on c.customer_id = o.customer_id
+inner join order_items oi on o.order_id = oi.order_id
+inner join products p on oi.product_id = p.product_id
+where o.status = 'delivered'
+
+--Every customer with their count of delivered orders (Divya must show 0). Trap: 
+--where does the status filter go?
+
+select c.name, count(o.order_id) total_order 
+from customers c left join orders o 
+on c.customer_id = o.customer_id
+where o.status = 'delivered'
+group by c.name
+
+SELECT c.name, COUNT(o.order_id) AS delivered_orders
+FROM customers c
+LEFT JOIN orders o
+       ON o.customer_id = c.customer_id AND o.status = 'delivered'
+GROUP BY c.customer_id, c.name;
+
+--Revenue per product category.
+
+select p.category, sum(quantity*p.price) revenue from products p 
+inner join order_items oi on p.product_id = oi.product_id 
+inner join orders o on oi.order_id = o.order_id 
+where o.status = 'delivered' 
+group by p.category
 
