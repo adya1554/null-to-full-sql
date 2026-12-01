@@ -248,3 +248,13 @@ inner join orders o on oi.order_id = o.order_id
 where o.status = 'delivered' 
 group by p.category
 
+WITH delivered_items AS (
+  SELECT oi.product_id, oi.quantity
+  FROM order_items oi
+  JOIN orders o ON o.order_id = oi.order_id
+  WHERE o.status = 'delivered'
+)
+SELECT p.name, COALESCE(SUM(d.quantity), 0) AS units
+FROM products p
+LEFT JOIN delivered_items d ON d.product_id = p.product_id
+GROUP BY p.product_id, p.name;
