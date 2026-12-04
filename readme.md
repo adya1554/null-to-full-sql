@@ -30,6 +30,23 @@ select * from dept;
         40 OPERATIONS     BOSTON
 
 
+select * from emp;
+select * from dept;
+
+--Find the total number of employees.
+select count(ename) as total_emp from emp
+
+--Find the highest salary.
+select max(sal) highest from emp
+
+--Find the lowest salary.
+select min(sal) lowest from emp
+
+--Find the average salary of all employees.
+select avg(sal) avarage from emp
+
+--Find the total salary paid to all employees.
+select sum(sal) total from emp
 
 
 Medium–Hard SQL Practice Questions (EMP & DEPT)
